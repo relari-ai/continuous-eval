@@ -1,4 +1,26 @@
-from continuous_eval.metrics.base.response_type import Integer
+from continuous_eval.metrics.base.response_type import JSON, Integer
+
+
+def test_json_bool_field_parses_quoted_false():
+    """A judge that quotes its boolean must not have its verdict inverted.
+
+    _check_json_obj coerced fields by calling the schema type, and
+    bool("false") is True, so {"attribution": "false"} was stored as True
+    and ContextCoverage scored a negative verdict as a positive one.
+    """
+    fmt = JSON([{"reason": str, "statement": str, "attribution": bool}])
+    out = fmt.score('[{"reason": "r", "statement": "s", "attribution": "false"}]')
+    assert out[0]["attribution"] is False
+    out = fmt.score('[{"reason": "r", "statement": "s", "attribution": "true"}]')
+    assert out[0]["attribution"] is True
+    # bare JSON booleans and 0/1 keep working
+    out = fmt.score('[{"reason": "r", "statement": "s", "attribution": false}]')
+    assert out[0]["attribution"] is False
+    out = fmt.score('[{"reason": "r", "statement": "s", "attribution": 0}]')
+    assert out[0]["attribution"] is False
+    # unrecognised values become None, like a missing field
+    out = fmt.score('[{"reason": "r", "statement": "s", "attribution": "maybe"}]')
+    assert out[0]["attribution"] is None
 
 
 def test_integer_parses_negative_scores_on_signed_range():
