@@ -205,12 +205,33 @@ class JSON(ScoringFunction):
         for key in self.schema.keys():
             if key not in json_obj:
                 json_obj[key] = None
+            elif self.schema[key] is bool:
+                # bool("false") is True: calling the type as a constructor
+                # only tests truthiness, so a judge reply that quotes its
+                # boolean ("attribution": "false") would be stored as True
+                # and silently invert the verdict. Parse it explicitly.
+                json_obj[key] = self._coerce_bool(json_obj[key])
             else:
                 try:
                     json_obj[key] = self.schema[key](json_obj[key])
                 except Exception:
                     json_obj[key] = json_obj[key]
         return json_obj
+
+    @staticmethod
+    def _coerce_bool(value):
+        if isinstance(value, bool):
+            return value
+        if isinstance(value, str):
+            normalized = value.strip().lower()
+            if normalized in {"true", "yes", "1"}:
+                return True
+            if normalized in {"false", "no", "0"}:
+                return False
+            return None
+        if isinstance(value, (int, float)) and value in (0, 1):
+            return bool(value)
+        return None
 
     def score(self, input_val: str):
         json_obj = repair_json(input_val, return_objects=True)  # type: ignore
