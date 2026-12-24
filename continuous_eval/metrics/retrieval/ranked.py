@@ -105,7 +105,7 @@ class RankedRetrievalMetrics(Metric):
         for i in range(len(ground_truth_context)):
             idcg += 1 / log(i + 2, 2)
 
-        return dcg / idcg
+        return dcg / idcg if idcg else 0
 
     @property
     def schema(self):

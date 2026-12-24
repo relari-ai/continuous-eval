@@ -65,6 +65,11 @@ def test_precision_recall_rouge_sentence_match():
     )  # type: ignore
 
 
+def test_ranked_retrieval_without_ground_truth():
+    scores = RankedRetrievalMetrics().compute(["document"], [])
+    assert scores == {"average_precision": 0, "reciprocal_rank": 0, "ndcg": 0}
+
+
 def test_ranked_retrieval_exact_chunk_match():
     data = [example_datum.CAPITAL_OF_FRANCE, example_datum.ROMEO_AND_JULIET]
     expected_results = [
