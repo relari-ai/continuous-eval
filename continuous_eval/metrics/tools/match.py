@@ -1,3 +1,4 @@
+from collections import Counter
 from typing import Dict, List
 
 from continuous_eval.eval.types import ToolCall
@@ -27,10 +28,11 @@ def _count_matches(ground_truth, tools, order_sensitive=False):
             else:
                 return obj
 
-        ground_truth_set = set(make_hashable(d) for d in ground_truth)
-        tools_set = set(make_hashable(d) for d in tools)
-        intersection = ground_truth_set & tools_set
-        return len(intersection)
+        # Count each call as often as it appears, so repeats are not merged
+        ground_truth_counts = Counter(make_hashable(d) for d in ground_truth)
+        tools_counts = Counter(make_hashable(d) for d in tools)
+        intersection = ground_truth_counts & tools_counts
+        return sum(intersection.values())
 
 
 class ToolSelectionAccuracy(Metric):
