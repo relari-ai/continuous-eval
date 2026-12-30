@@ -7,6 +7,7 @@ from continuous_eval.metrics.generation.text import (
     FleschKincaidReadability,
     StyleConsistency,
 )
+from continuous_eval.metrics.generation.text.utils import TokenOverlap
 from tests.helpers import example_datum
 from tests.helpers.utils import all_close, validate_metric_metadata
 
@@ -43,6 +44,20 @@ def test_deterministic_answer_relevance():
         all_close(res, expected)
         for res, expected in zip(results, expected_results)
     )
+
+
+def test_token_overlap_repeated_tokens():
+    text = "Paris is big, and Paris is old."
+    # Tokens without stopwords: paris, big, paris, old
+    assert TokenOverlap().calculate(text, text) == {
+        "token_overlap_precision": 1.0,
+        "token_overlap_recall": 1.0,
+        "token_overlap_f1": 1.0,
+    }
+    # Extra repetitions still count against the longer text
+    result = TokenOverlap().calculate("Paris Paris Paris", "Paris is old")
+    assert result["token_overlap_precision"] == 1 / 3
+    assert result["token_overlap_recall"] == 1 / 2
 
 
 def test_rouge_sentence_faithfulness():

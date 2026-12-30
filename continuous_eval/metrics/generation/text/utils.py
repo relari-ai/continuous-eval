@@ -1,6 +1,7 @@
 import re
 import string
 import warnings
+from collections import Counter
 from typing import Optional, Union
 
 import nltk
@@ -48,8 +49,9 @@ class TokenOverlap:
         pred_tokens = self._tokenize(prediction)
         ref_tokens = self._tokenize(reference)
 
-        token_overlap = set(pred_tokens) & set(ref_tokens)
-        token_overlap_count = len(token_overlap)
+        # Keep repeated tokens: the denominators below count them too
+        token_overlap = Counter(pred_tokens) & Counter(ref_tokens)
+        token_overlap_count = sum(token_overlap.values())
 
         try:
             precision = token_overlap_count / len(pred_tokens)
