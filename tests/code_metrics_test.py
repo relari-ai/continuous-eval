@@ -1,3 +1,5 @@
+import pytest
+
 from continuous_eval.metrics.code.python.code_deterministic_metrics import (
     CodeStringMatch,
     PythonASTSimilarity,
@@ -95,6 +97,20 @@ def test_sql_ast_similarity():
     assert all(
         all_close(res, expected)
         for res, expected in zip(results, expected_results)
+    )
+
+
+@pytest.mark.parametrize("optimize", [False, True])
+@pytest.mark.parametrize("invalid_sql", ["SELECT FROM", "SELECT 'abc", ""])
+def test_sql_ast_similarity_invalid_sql(invalid_sql, optimize):
+    valid_sql = "SELECT * FROM users"
+    metric = SQLASTSimilarity(optimize=optimize)
+    expected = {"SQL_AST_Similarity": -1.0}
+    assert (
+        metric(answer=invalid_sql, ground_truth_answers=valid_sql) == expected
+    )
+    assert (
+        metric(answer=valid_sql, ground_truth_answers=[invalid_sql]) == expected
     )
 
 

@@ -118,15 +118,11 @@ class SQLASTSimilarity(Metric, _SQLMetric):
         if isinstance(ground_truth_answers, str):
             ground_truth_answers = [ground_truth_answers]
 
-        transformed_answer = self._prepare_query(answer)
-        transformed_ground_truths = [
-            self._prepare_query(gt) for gt in ground_truth_answers
-        ]
-
         try:
-            answer_tree = parse_one(transformed_answer)
+            answer_tree = parse_one(self._prepare_query(answer))
             ground_truth_trees = [
-                parse_one(gt) for gt in transformed_ground_truths
+                parse_one(self._prepare_query(gt))
+                for gt in ground_truth_answers
             ]
         except Exception:
             return {"SQL_AST_Similarity": -1.0}
